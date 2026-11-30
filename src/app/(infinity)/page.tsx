@@ -15,7 +15,7 @@ import { SmoothScroll } from "./_components/smooth-scroll";
 
 // Portada de Infinity Producciones. Las fechas salen del catálogo (src/lib/catalog.ts).
 
-const ESLOGAN = "La noche que no termina";
+const ESLOGAN = "Noches infinitas";
 
 export default function InfinityPage() {
   return (

@@ -34,7 +34,11 @@ const ERRORS: Record<string, string> = {
 
 const message = (code: string) => ERRORS[code] ?? ERRORS.network;
 
-const GATEWAYS: Record<GatewayProvider, { name: string; intro: string; howTo: string[] }> = {
+// Nave (Naranja X / Galicia) no se ofrece en el panel: el boliche no tiene cuenta.
+// La API y la página del pedido lo siguen soportando por si se suma más adelante.
+type ShownGateway = Exclude<GatewayProvider, "nave">;
+
+const GATEWAYS: Record<ShownGateway, { name: string; intro: string; howTo: string[] }> = {
   macro: {
     name: "Macro Click de Pago",
     intro: "Tarjetas de débito y crédito con el botón de pago del Banco Macro. La plata entra a tu cuenta Macro.",
@@ -42,16 +46,6 @@ const GATEWAYS: Record<GatewayProvider, { name: string; intro: string; howTo: st
       "Necesitás cuenta en Banco Macro.",
       "Pedile a tu oficial de cuentas el alta del \"Botón Integrado\" de Click de Pago.",
       "El banco te manda por mail el ID de comercio y la clave secreta, de prueba y de producción.",
-    ],
-  },
-  nave: {
-    name: "Naranja X / Nave",
-    intro: "Tarjetas, Naranja X y transferencias con Nave (Naranja X y Galicia). La plata entra a tu cuenta de Nave.",
-    howTo: [
-      "Necesitás cuenta de comercio en Naranja X o en Galicia.",
-      "En Nave, entrá a Integraciones › Tienda online propia y activá el código de vinculación.",
-      "Mandalo con tu CUIT a integraciones@navenegocios.com pidiendo el alta de \"Online · Checkout\".",
-      "Nave te devuelve el Client ID, el Client secret y el POS ID.",
     ],
   },
 };
@@ -104,10 +98,10 @@ export function PaymentAccountsPanel({
       ) : (
         <>
           <MercadoPagoCard venue={venue} status={accounts.mercadopago} onChange={setAccounts} />
-          {(["macro", "nave"] as const).map((p) => (
+          {(["macro"] as const).map((p) => (
             <GatewayCard key={p} venue={venue} provider={p} status={accounts[p]} onChange={setAccounts} />
           ))}
-          {!accounts.mercadopago.connected && !accounts.macro.connected && !accounts.nave.connected && (
+          {!accounts.mercadopago.connected && !accounts.macro.connected && (
             <p className="text-sm text-tenue">
               Sin ninguna cuenta vinculada, la web no puede cobrar: las fechas pagas no se pueden comprar.
             </p>
@@ -224,7 +218,7 @@ function GatewayCard({
   onChange,
 }: {
   venue: string;
-  provider: GatewayProvider;
+  provider: ShownGateway;
   status: GatewayStatus;
   onChange: Dispatch<SetStateAction<PaymentAccounts | null>>;
 }) {
